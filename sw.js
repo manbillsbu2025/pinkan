@@ -1,6 +1,6 @@
 /* Service worker Pinkan: tampilan dibuka dari perangkat, lalu diperbarui di latar belakang.
    Data (login, foto, simpan) selalu langsung ke Apps Script dan tidak pernah disimpan di sini. */
-const CACHE = 'pinkan-v1';
+const CACHE = 'pinkan-v2';
 const BERKAS = ['./', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
