@@ -20,7 +20,10 @@ Tampilan aplikasi Pinkan (Pendataan Inventaris Kantor) di GitHub Pages. Data tet
    - **Version**: New version
    - **Execute as**: Me
    - **Who has access**: Anyone (bukan "Anyone with Google account")
-4. Klik **Deploy**, lalu salin link **Web app** yang berakhiran `/exec`.
+4. Jalankan `siapkan()` sekali dari editor dan setujui izinnya.
+5. Klik **Deploy**, lalu salin link **Web app** yang berakhiran `/exec`.
+
+6. Buka link itu di jendela penyamaran (Incognito). Harus tampil "Server Pinkan aktif" atau halaman login, tanpa diminta login Google.
 
 ## 2. Setting `config.js`
 
@@ -61,6 +64,6 @@ window.PINKAN = {
 | Pesan | Penyebab |
 | --- | --- |
 | API_URL di config.js belum diisi | Link di `config.js` belum diganti atau tidak berakhiran `/exec` |
-| Server belum siap | Akses deployment belum **Anyone**, atau belum memilih **New version** |
-| Server tidak dapat dihubungi | Link salah, deployment dihapus, atau jaringan memblokir script.google.com |
+| Server menolak atau tidak ditemukan | Akses deployment belum **Anyone**, belum memilih **New version**, izin belum diberikan (jalankan `siapkan()`), atau link di `config.js` salah |
+| Server belum siap | Apps Script membalas dengan halaman kesalahan; buka link `/exec` untuk melihatnya |
 | Halaman 404 | GitHub Pages belum aktif, atau `index.html` berada di dalam folder lain |

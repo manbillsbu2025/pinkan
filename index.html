@@ -342,7 +342,7 @@ dialog .tombol{width:100%}
     var arg = [].slice.call(arguments, 1), url = (window.PINKAN || {}).API_URL || '';
     if (!/^https?:\/\/.+\/exec$/.test(url)) return Promise.reject(new Error('API_URL di config.js belum diisi dengan link /exec.'));
     return fetch(url, { method: 'POST', body: JSON.stringify({ fn: nama, args: arg }) }).then(function (r) { return r.text(); }, function () {
-      throw new Error(navigator.onLine ? 'Server tidak dapat dihubungi. Coba lagi.' : 'Tidak ada koneksi internet.');
+      throw new Error(navigator.onLine ? 'Server menolak atau tidak ditemukan. Periksa link /exec di config.js dan akses deployment (Anyone).' : 'Tidak ada koneksi internet.');
     }).then(function (t) {
       var h;
       try { h = JSON.parse(t); } catch (e) { throw new Error('Server belum siap. Periksa deployment Apps Script (akses: Anyone).'); }
