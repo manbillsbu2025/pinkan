@@ -73,6 +73,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .tombol:hover{filter:brightness(1.08)} .tombol:active{transform:scale(.98)}
 .tombol:disabled{background:var(--lembut);color:var(--redup);cursor:not-allowed;filter:none;transform:none;box-shadow:inset 0 0 0 1px var(--garis)}
 #login .tombol{height:44px;margin-top:6px}
+.kotak input:disabled{background:var(--lembut);color:var(--redup);border-color:var(--garis);opacity:.75;cursor:not-allowed}
+.lihat:disabled{color:var(--redup);opacity:.6;cursor:not-allowed}
 .galat{min-height:40px;margin:14px 0 0}
 .galat span{display:inline-block;background:var(--negatif);color:#fff;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:650}
 .goyang{animation:goyang .38s}
@@ -301,7 +303,7 @@ dialog .tombol{width:100%}
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   /* S.j = jawaban {id: teks}, S.l = teks LAINNYA, S.foto = {id: {url, fileId, janji}} */
-  var S = { token: null, q: [], user: null, j: {}, l: {}, foto: {}, aktif: 0, kirimId: null, sibuk: false };
+  var S = { token: null, q: [], user: null, j: {}, l: {}, foto: {}, aktif: 0, kirimId: null, sibuk: false, mati: false };
   var CENTANG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.300 2.700 2.700L10 3.200" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CENTANG_W = CENTANG.replace(' stroke="#fff"', '');
   var KAMERA = '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h5l2-3h8l2 3h5v13H3z"/><circle cx="14" cy="15" r="4.500"/></svg>';
@@ -372,6 +374,26 @@ dialog .tombol{width:100%}
     $('galat').appendChild(el('span', {}, p));
     var f = $('fLogin'); f.classList.remove('goyang'); void f.offsetWidth; f.classList.add('goyang');
   }
+  /* Tombol On / Off dari VRAconnect > CONTROL: Off = USER ID, PASSWORD dan LOGIN tidak bisa dipakai */
+  function kunciMasuk(mati, pesan) {
+    if (!mati && !S.mati) return;
+    var berubah = mati !== S.mati;
+    S.mati = mati;
+    ['uid', 'nip', 'lihat', 'bMasuk'].forEach(function (id) { $(id).disabled = mati; });
+    if (mati) {
+      $('nip').value = '';
+      if (berubah || !$('galat').textContent) { $('galat').textContent = ''; $('galat').appendChild(el('span', {}, pesan)); }
+    } else galat('');
+  }
+  var cekJalan = false;
+  function cekStatus() {
+    if (cekJalan || document.hidden || $('login').hidden) return;
+    cekJalan = true;
+    server('statusAplikasi').then(function (r) { if (r && !S.sibuk) kunciMasuk(r.on === false, r.pesan); })
+      .catch(function () {}).then(function () { cekJalan = false; });
+  }
+  setInterval(cekStatus, 20000);
+  document.addEventListener('visibilitychange', cekStatus); addEventListener('online', cekStatus);
   $('lihat').onclick = function () {
     var buka = $('nip').type === 'password';
     $('nip').type = buka ? 'text' : 'password';
@@ -380,17 +402,18 @@ dialog .tombol{width:100%}
   };
   $('fLogin').onsubmit = function (e) {
     e.preventDefault();
-    if (S.sibuk) return;
+    if (S.sibuk || S.mati) return;
     var u = $('uid').value.trim(), p = $('nip').value.trim();
     if (!u || !p) { galat('Isi USER ID dan NIP dahulu'); (u ? $('nip') : $('uid')).focus(); return; }
     galat(''); S.sibuk = true;
     $('bMasuk').disabled = true; $('bMasuk').textContent = 'Memeriksa…';
     server('login', u, p).then(function (r) {
+      if (r.mati) { kunciMasuk(true, r.pesan); return; }
       if (!r.ok) { galat(r.pesan); $('nip').select(); return; }
       S.token = r.token; S.user = r.user; S.q = r.pertanyaan; S.muka = r.muka;
       S.sibuk = false; S.q.forEach(susun); masuk();
     }).catch(function (x) { galat(x && x.message || 'Koneksi gagal, coba lagi'); })
-      .then(function () { S.sibuk = false; $('bMasuk').disabled = false; $('bMasuk').textContent = 'Login'; });
+      .then(function () { S.sibuk = false; $('bMasuk').disabled = S.mati; $('bMasuk').textContent = 'Login'; });
   };
   function masuk() {
     $('pNama').textContent = S.user.nama || S.user.userId;
@@ -419,6 +442,7 @@ dialog .tombol{width:100%}
     $('form').textContent = ''; $('daftar').textContent = ''; $('muka').textContent = '';
     $('app').hidden = true; $('login').hidden = false; document.body.classList.remove('masuk');
     galat(pesan || '');
+    cekStatus();
   }
   function adaIsi() { return Object.keys(S.foto).length > 0 || Object.keys(S.j).some(function (k) { return S.j[k]; }); }
   addEventListener('beforeunload', function (e) { if (S.token && adaIsi() && !$('sukses').open) e.preventDefault(); });
@@ -743,6 +767,7 @@ dialog .tombol{width:100%}
     });
   }
   if (terpasang || matchMedia('(min-width:761px)').matches) $('uid').focus();
+  cekStatus();
   server('hangatkan').catch(function () {});
 })();
 </script>
